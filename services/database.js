@@ -231,6 +231,72 @@ class DatabaseService {
         }
     }
 
+    // Get other users' saved movies (excluding current user)
+    async getOtherUsersMovies(currentUserId) {
+        try {
+            const { data: movies, error } = await supabase
+                .from('movies')
+                .select(`
+                    id,
+                    title,
+                    year,
+                    plot,
+                    imdb_id,
+                    poster_url,
+                    genre,
+                    director,
+                    actors,
+                    imdb_rating,
+                    imdb_votes,
+                    type,
+                    created_at,
+                    user_id,
+                    user_profiles!inner (
+                        display_name,
+                        photo_url
+                    ),
+                    ratings (
+                        source,
+                        value
+                    )
+                `)
+                .neq('user_id', currentUserId)
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                console.error('Error fetching other users movies:', error);
+                throw error;
+            }
+
+            // Group movies by user
+            const groupedMovies = {};
+            movies.forEach(movie => {
+                const userId = movie.user_id;
+                const userProfile = movie.user_profiles;
+                
+                if (!groupedMovies[userId]) {
+                    groupedMovies[userId] = {
+                        user: {
+                            id: userId,
+                            displayName: userProfile.display_name,
+                            photoUrl: userProfile.photo_url
+                        },
+                        movies: []
+                    };
+                }
+                
+                // Remove user_profiles from movie object before adding to array
+                const { user_profiles, ...movieData } = movie;
+                groupedMovies[userId].movies.push(movieData);
+            });
+
+            return Object.values(groupedMovies);
+        } catch (error) {
+            console.error('Database fetch other users movies error:', error);
+            throw error;
+        }
+    }
+
     // Save search history
     async saveSearchHistory(query, userId) {
         try {

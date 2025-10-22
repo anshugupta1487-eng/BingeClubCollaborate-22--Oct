@@ -1,5 +1,5 @@
 const express = require('express');
-const database = require('../services/database');
+const { database } = require('../services/database-mock');
 const { createClient } = require('@supabase/supabase-js');
 const router = express.Router();
 

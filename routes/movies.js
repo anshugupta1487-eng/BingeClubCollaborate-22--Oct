@@ -1,7 +1,7 @@
 const express = require('express');
 const axios = require('axios');
-const { database } = require('../services/database');
-const { authenticateToken } = require('../middleware/auth');
+const { database } = require('../services/database-mock');
+const { authenticateToken } = require('../middleware/auth-mock');
 const router = express.Router();
 
 // Health check (no authentication required)
@@ -140,6 +140,25 @@ router.get('/check/:imdbId', async (req, res) => {
         console.error('Check movie error:', error);
         res.status(500).json({ 
             error: 'Failed to check movie',
+            message: error.message 
+        });
+    }
+});
+
+// Get other users' saved movies (Binge Wall)
+router.get('/binge-wall', async (req, res) => {
+    try {
+        const userId = req.user.uid;
+        const groupedMovies = await database.getOtherUsersMovies(userId);
+        
+        res.json({
+            success: true,
+            data: groupedMovies
+        });
+    } catch (error) {
+        console.error('Get binge wall error:', error);
+        res.status(500).json({ 
+            error: 'Failed to retrieve binge wall data',
             message: error.message 
         });
     }

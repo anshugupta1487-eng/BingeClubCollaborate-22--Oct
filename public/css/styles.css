@@ -568,3 +568,231 @@ header p {
         text-align: center;
     }
 }
+
+/* Binge Wall Styles */
+.binge-wall-content {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    margin-bottom: 30px;
+}
+
+.section-description {
+    color: #666;
+    font-size: 1rem;
+    margin-bottom: 20px;
+    font-style: italic;
+}
+
+.user-group {
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.user-group:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.user-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 12px;
+    border-left: 4px solid #667eea;
+}
+
+.user-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #667eea;
+    flex-shrink: 0;
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.default-avatar {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.user-info h3 {
+    color: #333;
+    margin-bottom: 5px;
+    font-size: 1.3rem;
+}
+
+.movie-count {
+    color: #666;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.user-movies {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.binge-wall-movie {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 15px;
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+    display: flex;
+    gap: 15px;
+}
+
+.binge-wall-movie:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    border-color: #667eea;
+}
+
+.movie-poster {
+    width: 80px;
+    height: 120px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #e9ecef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.movie-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.no-poster {
+    color: #666;
+    font-size: 0.8rem;
+    text-align: center;
+    padding: 10px;
+}
+
+.movie-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.movie-details h4 {
+    color: #333;
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.3;
+}
+
+.movie-year {
+    color: #667eea;
+    font-weight: 600;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.movie-type {
+    color: #666;
+    margin: 0;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.movie-plot {
+    color: #555;
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.movie-ratings {
+    margin-top: 8px;
+}
+
+.movie-ratings .rating-badge {
+    display: inline-block;
+    background: #667eea;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    margin-right: 5px;
+    margin-bottom: 3px;
+}
+
+.movie-meta {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #e9ecef;
+}
+
+.movie-meta small {
+    color: #999;
+    font-size: 0.8rem;
+}
+
+/* Responsive Binge Wall */
+@media (max-width: 768px) {
+    .binge-wall-content {
+        padding: 20px;
+    }
+    
+    .user-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+    
+    .user-avatar {
+        width: 50px;
+        height: 50px;
+    }
+    
+    .user-movies {
+        grid-template-columns: 1fr;
+    }
+    
+    .binge-wall-movie {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .movie-poster {
+        width: 100%;
+        height: 200px;
+        margin: 0 auto;
+    }
+    
+    .movie-details {
+        text-align: left;
+    }
+}

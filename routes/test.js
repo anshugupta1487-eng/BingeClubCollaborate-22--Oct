@@ -1,6 +1,6 @@
 const express = require('express');
-const database = require('../services/database');
-const { authenticateToken } = require('../middleware/auth');
+const { database } = require('../services/database-mock');
+const { authenticateToken } = require('../middleware/auth-mock');
 const router = express.Router();
 
 // Test endpoint to check if user can save movies

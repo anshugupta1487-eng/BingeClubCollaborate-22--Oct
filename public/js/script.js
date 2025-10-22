@@ -26,6 +26,13 @@ const savedError = document.getElementById('savedError');
 const savedErrorMessage = document.getElementById('savedErrorMessage');
 const refreshSavedBtn = document.getElementById('refreshSavedBtn');
 
+// Binge wall elements
+const bingeWallContent = document.getElementById('bingeWallContent');
+const bingeWallLoading = document.getElementById('bingeWallLoading');
+const bingeWallError = document.getElementById('bingeWallError');
+const bingeWallErrorMessage = document.getElementById('bingeWallErrorMessage');
+const refreshBingeWallBtn = document.getElementById('refreshBingeWallBtn');
+
 // Auth elements
 const signInBtn = document.getElementById('signInBtn');
 const signOutBtn = document.getElementById('signOutBtn');
@@ -38,6 +45,7 @@ let isSearching = false;
 searchForm.addEventListener('submit', handleSearch);
 saveBtn.addEventListener('click', handleSaveMovie);
 refreshSavedBtn.addEventListener('click', loadSavedMovies);
+refreshBingeWallBtn.addEventListener('click', loadBingeWall);
 signInBtn.addEventListener('click', handleSignIn);
 signOutBtn.addEventListener('click', handleSignOut);
 
@@ -412,6 +420,104 @@ async function removeSavedMovie(movieId) {
     }
 }
 
+// Load Binge Wall
+async function loadBingeWall() {
+    const user = window.firebaseAuth ? window.firebaseAuth.getCurrentUser() : null;
+    if (!user) {
+        showBingeWallError('Please sign in to view the Binge Wall');
+        return;
+    }
+    
+    showBingeWallLoading();
+    hideBingeWallError();
+    
+    try {
+        const idToken = await getAuthTokenWithRetry();
+        if (!idToken) {
+            throw new Error('Authentication required. Please sign in again.');
+        }
+        
+        const response = await fetch(`${API_BASE_URL}/binge-wall`, {
+            headers: {
+                'Authorization': `Bearer ${idToken}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (!response.ok) {
+            throw new Error(data.error || 'Failed to load Binge Wall');
+        }
+        
+        displayBingeWall(data.data);
+    } catch (err) {
+        console.error('Load Binge Wall error:', err);
+        showBingeWallError(err.message || 'Failed to load Binge Wall');
+    }
+}
+
+// Display Binge Wall
+function displayBingeWall(groupedMovies) {
+    hideBingeWallLoading();
+    
+    if (!groupedMovies || groupedMovies.length === 0) {
+        bingeWallContent.innerHTML = `
+            <div class="empty-state">
+                <h3>No movies on the Binge Wall yet</h3>
+                <p>Be the first to save some movies and share them with the community!</p>
+            </div>
+        `;
+        return;
+    }
+    
+    bingeWallContent.innerHTML = groupedMovies.map(userGroup => `
+        <div class="user-group">
+            <div class="user-header">
+                <div class="user-avatar">
+                    ${userGroup.user.photoUrl 
+                        ? `<img src="${userGroup.user.photoUrl}" alt="${userGroup.user.displayName}" />`
+                        : `<div class="default-avatar">${userGroup.user.displayName.charAt(0).toUpperCase()}</div>`
+                    }
+                </div>
+                <div class="user-info">
+                    <h3>${userGroup.user.displayName}</h3>
+                    <p class="movie-count">${userGroup.movies.length} movie${userGroup.movies.length !== 1 ? 's' : ''}</p>
+                </div>
+            </div>
+            <div class="user-movies">
+                ${userGroup.movies.map(movie => `
+                    <div class="binge-wall-movie">
+                        <div class="movie-poster">
+                            ${movie.poster_url && movie.poster_url !== 'N/A' 
+                                ? `<img src="${movie.poster_url}" alt="${movie.title}" />`
+                                : `<div class="no-poster">No Image</div>`
+                            }
+                        </div>
+                        <div class="movie-details">
+                            <h4>${movie.title}</h4>
+                            <p class="movie-year">${movie.year}</p>
+                            <p class="movie-type">${movie.type}</p>
+                            ${movie.plot && movie.plot !== 'N/A' ? `<p class="movie-plot">${movie.plot}</p>` : ''}
+                            ${movie.ratings && movie.ratings.length > 0 
+                                ? `<div class="movie-ratings">
+                                    ${movie.ratings.map(rating => 
+                                        `<span class="rating-badge">${rating.source}: ${rating.value}</span>`
+                                    ).join(' ')}
+                                   </div>`
+                                : ''
+                            }
+                            <div class="movie-meta">
+                                <small>Added ${new Date(movie.created_at).toLocaleDateString()}</small>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `).join('');
+}
+
 // Tab Switching
 function switchTab(tabName) {
     // Check if user is authenticated for non-search tabs
@@ -436,6 +542,11 @@ function switchTab(tabName) {
     // Load data when switching to saved tab
     if (tabName === 'saved') {
         loadSavedMovies();
+    }
+    
+    // Load data when switching to binge wall tab
+    if (tabName === 'binge-wall') {
+        loadBingeWall();
     }
 }
 
@@ -488,6 +599,25 @@ function showSavedError(message) {
 
 function hideSavedError() {
     savedError.classList.add('hidden');
+}
+
+function showBingeWallLoading() {
+    bingeWallLoading.classList.remove('hidden');
+    bingeWallContent.innerHTML = '';
+}
+
+function hideBingeWallLoading() {
+    bingeWallLoading.classList.add('hidden');
+}
+
+function showBingeWallError(message) {
+    hideBingeWallLoading();
+    bingeWallErrorMessage.textContent = message;
+    bingeWallError.classList.remove('hidden');
+}
+
+function hideBingeWallError() {
+    bingeWallError.classList.add('hidden');
 }
 
 // Utility Functions

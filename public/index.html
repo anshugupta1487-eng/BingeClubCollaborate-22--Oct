@@ -39,6 +39,7 @@
         <div class="nav-tabs">
             <button class="tab-btn active" data-tab="search">Find Ratings</button>
             <button class="tab-btn" data-tab="saved">My Movies and TV Shows</button>
+            <button class="tab-btn" data-tab="binge-wall">Binge Wall</button>
         </div>
 
         <!-- Search Tab -->
@@ -98,6 +99,25 @@
             </div>
             <div id="savedError" class="error hidden">
                 <p id="savedErrorMessage"></p>
+            </div>
+        </div>
+
+        <!-- Binge Wall Tab -->
+        <div id="binge-wallTab" class="tab-content">
+            <div class="section-header">
+                <h2>Binge Wall</h2>
+                <p class="section-description">Discover what other users are watching and saving</p>
+                <button id="refreshBingeWallBtn" class="refresh-btn">Refresh</button>
+            </div>
+            <div id="bingeWallContent" class="binge-wall-content">
+                <!-- Binge wall content will be loaded here -->
+            </div>
+            <div id="bingeWallLoading" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Loading the Binge Wall...</p>
+            </div>
+            <div id="bingeWallError" class="error hidden">
+                <p id="bingeWallErrorMessage"></p>
             </div>
         </div>
     </div>
